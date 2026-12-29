@@ -45,7 +45,7 @@ BEGIN
 
     -- Get class probabilities.
     probabilities := pgml.predict_proba(
-        'credit_card_fraud_xgb',
+        'credit_card_fraud_xgb_random',
         features
     );
 
@@ -57,7 +57,7 @@ BEGIN
 
     -- Get the predicted class.
     predicted_class := pgml.predict(
-        'credit_card_fraud_xgb',
+        'credit_card_fraud_xgb_random',
         features
     );
 
