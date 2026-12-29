@@ -1,0 +1,54 @@
+
+services:
+  pgml:
+    image: ghcr.io/postgresml/postgresml:2.10.0
+    container_name: postgres-ml
+    restart: unless-stopped
+
+    ports:
+      - "5433:5432"
+      - "8000:8000"
+
+    volumes:
+      - postgresml_data:/var/lib/postgresql
+      - ./init:/app/init:ro
+      - ./scripts:/app/scripts:ro
+      - ./data:/app/data:ro
+
+    stdin_open: true
+    tty: true
+
+    command:
+      - sudo
+      - -u
+      - postgresml
+      - psql
+      - -d
+      - postgresml
+
+  dashboard:
+    build:
+      context: ./dashboard
+      dockerfile: Dockerfile
+    container_name: fraud-dashboard
+    restart: unless-stopped
+
+    ports:
+      - "8501:8501"
+
+    volumes:
+      - ./dashboard:/app
+
+    environment:
+      DB_HOST: pgml
+      DB_PORT: 5432
+      DB_NAME: postgresml
+      DB_USER: postgresml
+      DB_PASSWORD: postgresml
+
+    depends_on:
+      - pgml
+
+
+volumes:
+  postgresml_data:
